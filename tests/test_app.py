@@ -1,6 +1,5 @@
 import hashlib
 import json
-import re
 import shutil
 import subprocess
 import tempfile
@@ -10,6 +9,7 @@ from datetime import datetime, timedelta
 from http.client import HTTPConnection
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+from urllib.request import parse_http_list, parse_keqv_list
 from zoneinfo import ZoneInfo
 
 from shelly_stats import (DEFAULTS, PAGE_JS, ConfigError, PlugError, Store, create_server, load_config,
@@ -233,7 +233,8 @@ class PlugTest(unittest.TestCase):
 
         class Plug(BaseHTTPRequestHandler):
             def do_GET(self):
-                p = dict(re.findall(r'(\w+)="?([^",]+)"?', self.headers.get("Authorization", "")))
+                header = self.headers.get("Authorization", "").partition(" ")[2]
+                p = parse_keqv_list(parse_http_list(header))
                 want = sha(":".join((sha("admin:shellyplug:s3cret"), "abc", p.get("nc", ""),
                                      p.get("cnonce", ""), "auth", sha("GET:" + self.path))))
                 ok = p.get("response") == want

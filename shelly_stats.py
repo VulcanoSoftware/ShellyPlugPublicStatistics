@@ -311,7 +311,11 @@ def _get(host, path, authorization=None):
 
 
 def _digest(challenge, password, path):
-    """Answers the SHA-256 challenge that Gen2+ devices use (RFC 7616)."""
+    """Answers the SHA-256 challenge that Gen2+ devices use (RFC 7616).
+
+    The plug only accepts SHA-256 here, so a slower password hash is not possible.
+    The hash is only sent to the plug as proof of the password. It is never stored.
+    """
     realm = re.search(r'realm="([^"]*)"', challenge)
     nonce = re.search(r'\bnonce="?([^",\s]+)', challenge)
     if not realm or not nonce:
