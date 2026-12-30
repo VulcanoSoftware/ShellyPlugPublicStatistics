@@ -16,7 +16,7 @@ usage per month and mains voltage. Everything private stays on [control.shelly.c
 ## Quick start
 
 1. Create `config.yml` with the [config generator](https://vulcanosoftware.github.io/ShellyPlugPublicStatistics/).
-2. Download [shelly_stats.py](https://github.com/VulcanoSoftware/ShellyPlugPublicStatistics/releases/latest/download/shelly_stats.py) to the same folder.
+2. Download [shelly_stats.py](https://vulcanosoftware.github.io/ShellyPlugPublicStatistics/shelly_stats.py) to the same folder.
 3. Check your settings, then start:
 
 ```bash
@@ -57,6 +57,6 @@ python3 scripts/build_site.py       # public/: generator and demo
 | `scripts/` | building and publishing |
 
 - **Pull requests:** every commit gets a preview of the generator, the demo and the program. The links appear in a comment.
-- **Releases:** change `__version__` in `shelly_stats.py`. After the merge to `main`, the release is made automatically.
+- **Publishing:** everything on `main` goes live automatically, including the download of `shelly_stats.py`.
 
 This is an independent project, not made by or connected to Shelly.

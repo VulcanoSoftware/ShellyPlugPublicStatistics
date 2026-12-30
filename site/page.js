@@ -1,9 +1,8 @@
 "use strict";
 const { GROUPS, fields, defaults, toYaml } = window.generator;
-const RELEASE = "https://github.com/VulcanoSoftware/ShellyPlugPublicStatistics/releases/latest/download/shelly_stats.py";
 const preview = document.querySelector('meta[name="preview"]')?.content;
-// A pull request preview contains its own build of the program.
-const PROGRAM = preview ? new URL("shelly_stats.py", location.href).href : RELEASE;
+// The program is part of this website, so a pull request preview offers its own version.
+const PROGRAM = new URL("shelly_stats.py", location.href).href;
 const $ = (id) => document.getElementById(id);
 
 const TEXT = {

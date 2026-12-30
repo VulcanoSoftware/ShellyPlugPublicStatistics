@@ -21,8 +21,6 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo, available_timezones
 
-__version__ = "1.1.0"
-
 
 # ---------- config.yml ----------
 
@@ -870,7 +868,6 @@ def main():
     parser = argparse.ArgumentParser(description="Shelly Plug Public Statistics")
     parser.add_argument("--config", default="config.yml", help="path to config.yml")
     parser.add_argument("--check", action="store_true", help="check config.yml and the plug, then exit")
-    parser.add_argument("--version", action="version", version=__version__)
     args = parser.parse_args()
 
     try:
@@ -903,7 +900,7 @@ def main():
     signal.signal(signal.SIGTERM, lambda *_: stop.set())
     signal.signal(signal.SIGINT, lambda *_: stop.set())
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    log(f"Shelly Plug Public Statistics {__version__} is running on port {config['server']['port']}")
+    log(f"Shelly Plug Public Statistics is running on port {config['server']['port']}")
     collect(config, store, stop)
     store.save()
     log("Stopped; all data is saved")
