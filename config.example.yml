@@ -1,0 +1,74 @@
+# Settings for Shelly Plug Public Statistics
+
+# Page title. Visitors see this at the top.
+title: "Power usage"
+# Language of the page
+language: "en"
+# Time zone. Decides when a new day starts.
+timezone: "Europe/Brussels"
+# Visitors can switch language. Between English and Dutch.
+language_switch: true
+
+plug:
+  # IP address of the plug. In the Shelly app: open the plug, then Settings → Device information.
+  host: "192.168.1.50"
+  # Password of the plug. Only if you set one on the plug itself. This is not your Shelly account password.
+  password: ""
+  # Read the plug every … seconds
+  poll_seconds: 10
+
+server:
+  # Port of the website. Choose 1024 or higher on Linux.
+  port: 8080
+  # Listen address. 0.0.0.0 is every network. Use 127.0.0.1 if only a proxy on the same computer needs access.
+  address: "0.0.0.0"
+
+public:
+  # Online or offline
+  status: true
+  # Mains voltage
+  voltage: true
+  # Mains frequency
+  frequency: true
+  # Voltage chart
+  voltage_history: true
+  # Usage per month
+  monthly_usage: true
+  # Usage per day. Can show on which days you were away.
+  daily_usage: false
+  # Live power. Can show whether someone is home right now.
+  live_power: false
+  # Live current. Can show whether someone is home right now.
+  live_current: false
+  # Count today in the totals. Live usage can be worked out from this.
+  include_today: false
+
+private_link:
+  # Show the button
+  enabled: true
+  # Address
+  url: "https://control.shelly.cloud"
+  # Text on the button. Leave empty for “Private version”, translated for the visitor.
+  text: ""
+
+appearance:
+  # Theme
+  theme: "auto"
+  # Chart color
+  accent_color: "#257de0"
+
+history:
+  # Months
+  months: 12
+  # Days
+  days: 30
+  # Hours of voltage. Older voltage data is deleted.
+  voltage_hours: 24
+
+storage:
+  # Data file. Created automatically, next to config.yml.
+  file: "data.json"
+  # Save to disk every … minutes
+  save_minutes: 5
+  # Keep usage for … days. 0 keeps everything. Ten years is about 100 kB.
+  retention_days: 0

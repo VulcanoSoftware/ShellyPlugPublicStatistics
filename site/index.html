@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shelly Plug Public Statistics: setup</title>
+<meta name="description" content="Create your config.yml and put the statistics of your Shelly Plug PM Gen3 on a public web page.">
+<!--PREVIEW-->
+<link rel="icon" href="demo/icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p id="preview" hidden></p>
+<header class="top">
+  <div>
+    <h1>Shelly Plug Public Statistics</h1>
+    <p data-t="intro"></p>
+    <p class="links"><a href="demo/" data-t="demo"></a> <a href="https://github.com/VulcanoSoftware/ShellyPlugPublicStatistics" data-t="source"></a></p>
+  </div>
+  <select id="language" aria-label="Language / Taal">
+    <option value="en">English</option>
+    <option value="nl">Nederlands</option>
+  </select>
+</header>
+
+<main>
+  <section>
+    <h2><span class="step">1</span> <span data-t="step1"></span></h2>
+    <div class="columns">
+      <form id="form" novalidate></form>
+      <aside>
+        <div class="file"><b>config.yml</b> <button type="button" class="copy" data-copy="yaml"></button></div>
+        <pre id="yaml" tabindex="0"></pre>
+      </aside>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="step">2</span> <span data-t="step2"></span></h2>
+    <p id="problem" class="problem" role="status"></p>
+    <button type="button" id="download" class="primary" data-t="download"></button>
+    <p class="note" data-t="local"></p>
+  </section>
+
+  <section>
+    <h2><span class="step">3</span> <span data-t="step3"></span></h2>
+    <p data-t="needs"></p>
+    <div class="tabs" role="group" id="tabs">
+      <button type="button" data-os="linux">Linux / Raspberry Pi</button>
+      <button type="button" data-os="windows">Windows</button>
+      <button type="button" data-os="mac">macOS</button>
+    </div>
+    <ol id="install"></ol>
+  </section>
+
+  <section>
+    <h2><span class="step">4</span> <span data-t="step4"></span></h2>
+    <p data-t="online1"></p>
+    <ul><li data-t="online2"></li><li data-t="online3"></li></ul>
+    <p class="warning" data-t="online4"></p>
+  </section>
+
+  <section>
+    <h2 data-t="help"></h2>
+    <div id="faq"></div>
+  </section>
+</main>
+<datalist id="timezones"></datalist>
+<script src="generator.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

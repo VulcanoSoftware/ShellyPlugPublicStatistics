@@ -1,0 +1,93 @@
+# Publishes the website: main at the root, every pull request under pr-preview/.
+#
+# This workflow has write access, so it never runs code from a pull request. It only copies
+# the files that CI built without write access. That way it is also safe for forks.
+name: Pages
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+  pull_request_target:
+    types: [closed]
+
+permissions:
+  actions: read
+  contents: write
+  pull-requests: write
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  publish:
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7 # the default branch, not the pull request
+      - name: Find out where this build belongs
+        id: target
+        env:
+          EVENT: ${{ github.event.workflow_run.event }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          if [ "$EVENT" = push ]; then
+            current=$(gh api "repos/$GH_REPO/commits/main" --jq .sha)
+            [ "$current" != "$SHA" ] || echo "folder=." >> "$GITHUB_OUTPUT"
+          else
+            # Only the newest commit of an open pull request is published.
+            pr=$(gh api --method GET "repos/$GH_REPO/pulls" -f state=open -f head="$OWNER:$BRANCH" \
+              | jq -r --arg sha "$SHA" '[.[] | select(.head.sha == $sha)][0].number // empty')
+            if [ -n "$pr" ]; then
+              echo "folder=pr-preview/pr-$pr" >> "$GITHUB_OUTPUT"
+              echo "pr=$pr" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+      - uses: actions/download-artifact@v8
+        if: steps.target.outputs.folder
+        with:
+          name: site
+          path: ${{ runner.temp }}/site
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - name: Publish
+        if: steps.target.outputs.folder
+        env:
+          FOLDER: ${{ steps.target.outputs.folder }}
+        run: bash scripts/publish.sh "$FOLDER" "$RUNNER_TEMP/site"
+      - name: Put the links in the pull request
+        if: steps.target.outputs.pr
+        env:
+          PR: ${{ steps.target.outputs.pr }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          owner="${GH_REPO%%/*}"
+          url="https://${owner,,}.github.io/${GH_REPO#*/}/pr-preview/pr-$PR/"
+          body="<!-- preview -->
+          ### Preview of ${SHA:0:7}
+          | | |
+          |---|---|
+          | Config generator | $url |
+          | Demo of the page | ${url}demo/ |
+          | Program | ${url}shelly-stats.pyz |
+
+          It can take a minute before the newest commit is visible. This comment is updated after every commit."
+          body=$(sed 's/^          //' <<< "$body")
+          id=$(gh api --paginate "repos/$GH_REPO/issues/$PR/comments" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- preview -->"))) | .id' | head -n 1)
+          if [ -n "$id" ]; then
+            gh api --method PATCH "repos/$GH_REPO/issues/comments/$id" -f body="$body" > /dev/null
+          else
+            gh api "repos/$GH_REPO/issues/$PR/comments" -f body="$body" > /dev/null
+          fi
+
+  remove:
+    if: github.event_name == 'pull_request_target'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - run: bash scripts/publish.sh "pr-preview/pr-${{ github.event.pull_request.number }}"

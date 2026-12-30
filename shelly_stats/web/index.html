@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power usage</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main hidden>
+  <header>
+    <h1 id="title"></h1>
+    <div class="actions">
+      <p id="status" role="status"></p>
+      <select id="language" aria-label="Language / Taal">
+        <option value="en">English</option>
+        <option value="nl">Nederlands</option>
+      </select>
+      <a class="button" id="link" target="_blank" rel="noopener noreferrer"></a>
+    </div>
+  </header>
+  <section class="tiles" id="tiles"></section>
+  <section class="card" id="months-card">
+    <h2><span data-t="months"></span> <small>kWh</small></h2>
+    <div class="chart" id="months"></div>
+    <details><summary data-t="table"></summary><table id="months-table"></table></details>
+  </section>
+  <section class="card" id="days-card">
+    <h2><span data-t="days"></span> <small id="days-note"></small></h2>
+    <div class="chart" id="days"></div>
+    <details><summary data-t="table"></summary><table id="days-table"></table></details>
+  </section>
+  <section class="card" id="grid-card">
+    <h2><span data-t="voltage"></span> <small id="grid-note"></small></h2>
+    <div class="chart" id="grid"></div>
+    <details><summary data-t="table"></summary><table id="grid-table"></table></details>
+  </section>
+</main>
+<p id="error" hidden></p>
+<div id="tip" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

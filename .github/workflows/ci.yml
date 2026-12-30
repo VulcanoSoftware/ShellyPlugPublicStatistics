@@ -1,0 +1,76 @@
+# Tests and builds every commit. A new version number on main also becomes a release.
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.9", "3.x"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -r requirements.txt
+      - run: python -m unittest
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+      - run: python scripts/build.py
+      - name: Build the website
+        env:
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ -n "$PR" ]; then
+            python scripts/build_site.py --preview "pull request #$PR (${SHA:0:7})"
+          else
+            python scripts/build_site.py
+          fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: public
+          retention-days: 7
+      - uses: actions/upload-artifact@v7
+        with:
+          name: program
+          path: dist
+          retention-days: 7
+
+  release:
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: program
+          path: dist
+      - name: Release if this version is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="v$(python3 dist/shelly-stats.pyz --version)"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "$tag already exists"
+          else
+            gh release create "$tag" dist/shelly-stats.pyz --target "$GITHUB_SHA" --title "$tag" --generate-notes
+          fi
