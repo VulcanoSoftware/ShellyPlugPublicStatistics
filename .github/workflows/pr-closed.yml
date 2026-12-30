@@ -1,0 +1,13 @@
+# Does nothing itself. Its only purpose is to start the Pages workflow, which removes the preview.
+name: Pull request closed
+on:
+  pull_request:
+    types: [closed]
+
+permissions: {}
+
+jobs:
+  closed:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "The Pages workflow now removes the preview"

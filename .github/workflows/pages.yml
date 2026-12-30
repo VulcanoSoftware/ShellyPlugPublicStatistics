@@ -1,14 +1,13 @@
-# Publishes the website: main at the root, every pull request under pr-preview/.
+# Publishes the website: main at the root, every open pull request under pr-preview/.
+# Previews of closed pull requests are removed each time.
 #
 # This workflow has write access, so it never runs code from a pull request. It only copies
 # the files that CI built without write access. That way it is also safe for forks.
 name: Pages
 on:
   workflow_run:
-    workflows: [CI]
+    workflows: [CI, Pull request closed]
     types: [completed]
-  pull_request_target:
-    types: [closed]
 
 permissions:
   actions: read
@@ -21,12 +20,13 @@ env:
 
 jobs:
   publish:
-    if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
+    if: github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7 # the default branch, not the pull request
       - name: Find out where this build belongs
         id: target
+        if: github.event.workflow_run.name == 'CI'
         env:
           EVENT: ${{ github.event.workflow_run.event }}
           BRANCH: ${{ github.event.workflow_run.head_branch }}
@@ -52,8 +52,7 @@ jobs:
           path: ${{ runner.temp }}/site
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ github.token }}
-      - name: Publish
-        if: steps.target.outputs.folder
+      - name: Publish and clean up
         env:
           FOLDER: ${{ steps.target.outputs.folder }}
         run: bash scripts/publish.sh "$FOLDER" "$RUNNER_TEMP/site"
@@ -82,12 +81,3 @@ jobs:
           else
             gh api "repos/$GH_REPO/issues/$PR/comments" -f body="$body" > /dev/null
           fi
-
-  remove:
-    if: github.event_name == 'pull_request_target'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.repository.default_branch }}
-      - run: bash scripts/publish.sh "pr-preview/pr-${{ github.event.pull_request.number }}"
