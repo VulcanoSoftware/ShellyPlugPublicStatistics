@@ -55,3 +55,4 @@ ol > li { margin-bottom: 1.1rem; }
 #faq summary { font-weight: 500; }
 #faq p { margin: .5rem 0 0; }
 #preview { max-width: none; margin: 0; padding: .6rem 1rem; text-align: center; background: #fbb315; color: #191919; font-weight: 600; }
+@media (max-width: 36rem) { .top { flex-direction: column-reverse; } .top select { align-self: flex-end; } }
