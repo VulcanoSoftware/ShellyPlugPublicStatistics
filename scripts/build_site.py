@@ -6,9 +6,13 @@ With --preview "pull request #1" it is marked as a test version with its own pro
 import argparse
 import html
 import shutil
+import sys
 from pathlib import Path
 
 root = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(root))
+import shelly_stats  # noqa: E402
+
 out = root / "public"
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--preview", metavar="NAME")
@@ -16,7 +20,10 @@ args = parser.parse_args()
 
 shutil.rmtree(out, ignore_errors=True)
 shutil.copytree(root / "site", out)
-shutil.copytree(root / "shelly_stats" / "web", out / "demo")
+(out / "demo").mkdir()
+for name, text in (("index.html", shelly_stats.PAGE_HTML), ("style.css", shelly_stats.PAGE_CSS),
+                   ("app.js", shelly_stats.PAGE_JS), ("icon.svg", shelly_stats.PAGE_ICON)):
+    (out / "demo" / name).write_text(text, encoding="utf-8")
 (out / "demo.js").rename(out / "demo" / "demo.js")
 
 
@@ -32,5 +39,5 @@ replace(out / "demo" / "index.html", app, '<script src="demo.js"></script>\n' + 
 meta = f'<meta name="preview" content="{html.escape(args.preview)}">' if args.preview else ""
 replace(out / "index.html", "<!--PREVIEW-->\n", meta + "\n" if meta else "")
 if args.preview:
-    shutil.copy(root / "dist" / "shelly-stats.pyz", out)
+    shutil.copy(root / "shelly_stats.py", out)
 print(f"Built {out}")

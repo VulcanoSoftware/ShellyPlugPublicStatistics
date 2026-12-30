@@ -71,7 +71,7 @@ jobs:
           |---|---|
           | Config generator | $url |
           | Demo of the page | ${url}demo/ |
-          | Program | ${url}shelly-stats.pyz |
+          | Program | ${url}shelly_stats.py |
 
           It can take a minute before the newest commit is visible. This comment is updated after every commit."
           body=$(sed 's/^          //' <<< "$body")
