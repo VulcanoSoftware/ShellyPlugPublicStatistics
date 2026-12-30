@@ -12,7 +12,7 @@ h2 { font-size: 1.25rem; margin: 0 0 1rem; display: flex; align-items: center; g
 h3 { font-size: 1rem; margin: 0; }
 p { margin: 0 0 .75rem; max-width: 45rem; }
 a { color: var(--accent); }
-.links a { margin-right: 1.25rem; }
+.links a { margin-right: 1.25rem; white-space: nowrap; }
 .step { background: var(--accent); color: var(--surface); border-radius: 50%; width: 1.9rem; height: 1.9rem; display: grid; place-items: center; font-size: 1rem; flex: none; }
 section { background: var(--surface); border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem; }
 .columns { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
@@ -55,3 +55,4 @@ ol > li { margin-bottom: 1.1rem; }
 #faq summary { font-weight: 500; }
 #faq p { margin: .5rem 0 0; }
 #preview { max-width: none; margin: 0; padding: .6rem 1rem; text-align: center; background: #fbb315; color: #191919; font-weight: 600; }
+@media (max-width: 36rem) { .top { flex-direction: column-reverse; } .top select { align-self: flex-end; } }

@@ -19,7 +19,6 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
-      - run: pip install -r requirements.txt
       - run: python -m unittest
 
   build:
@@ -30,7 +29,6 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.x"
-      - run: python scripts/build.py
       - name: Build the website
         env:
           PR: ${{ github.event.pull_request.number }}
@@ -46,11 +44,6 @@ jobs:
           name: site
           path: public
           retention-days: 7
-      - uses: actions/upload-artifact@v7
-        with:
-          name: program
-          path: dist
-          retention-days: 7
 
   release:
     if: github.event_name == 'push'
@@ -59,18 +52,15 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v8
-        with:
-          name: program
-          path: dist
+      - uses: actions/checkout@v7
       - name: Release if this version is new
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          tag="v$(python3 dist/shelly-stats.pyz --version)"
+          tag="v$(python3 shelly_stats.py --version)"
           if gh release view "$tag" > /dev/null 2>&1; then
             echo "$tag already exists"
           else
-            gh release create "$tag" dist/shelly-stats.pyz --target "$GITHUB_SHA" --title "$tag" --generate-notes
+            gh release create "$tag" shelly_stats.py --target "$GITHUB_SHA" --title "$tag" --generate-notes
           fi

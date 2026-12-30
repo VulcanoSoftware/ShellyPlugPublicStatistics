@@ -1,5 +1,4 @@
 import hashlib
-import io
 import json
 import re
 import shutil
@@ -13,16 +12,14 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from shelly_stats.config import DEFAULTS, ConfigError, load_config, parse_config
-from shelly_stats.plug import PlugError, read_plug
-from shelly_stats.server import create_server
-from shelly_stats.store import Store
+from shelly_stats import (DEFAULTS, ConfigError, PlugError, Store, create_server, load_config,
+                          parse_config, read_plug)
 
 ROOT = Path(__file__).resolve().parent.parent
 
 
 def config(**sections):
-    c = parse_config("plug: {host: 192.168.1.50, password: s3cret}")
+    c = parse_config("plug:\n  host: 192.168.1.50\n  password: s3cret")
     for name, values in sections.items():
         c[name].update(values)
     return c
@@ -116,13 +113,22 @@ class StoreTest(unittest.TestCase):
 
 class ConfigTest(unittest.TestCase):
     def test_mistakes_are_refused(self):
-        for text in ("", "[1]", "plug: {host: 'http://1.2.3.4'}", "plug: {host: a, hots: b}",
-                     "plug: 5", "plug: {host: a}\nlanguage: fr", "plug: {host: a}\ntimezone: Mars/Base",
-                     "plug: {host: a}\nprivate_link: {url: 'javascript:alert(1)'}",
-                     "plug: {host: a}\nserver: {port: 0}", "plug: {host: a}\nserver: {port: true}",
-                     "plug: {host: a, password: 1234}", "a: b: c"):
+        ok = "plug:\n  host: a\n"
+        parse_config(ok)
+        for text in ("", "[1]", "plug: 5", "plug:\n  host: 'http://1.2.3.4'", "  host: a",
+                     ok + "  hots: b", ok + "  host: b", ok + "  password: 1234", ok + "  password: 'x",
+                     ok + "language: fr", ok + "timezone: Mars/Base", ok + "title: a: b",
+                     ok + "private_link:\n  url: 'javascript:alert(1)'",
+                     ok + "server:\n  port: 0", ok + "server:\n  port: true"):
             with self.subTest(text), self.assertRaises(ConfigError):
                 parse_config(text)
+
+    def test_handwritten_yaml(self):
+        c = parse_config("# comment\r\ntitle: It's mine # note\r\n\r\nplug:   # section\r\n"
+                         "    host: 10.0.0.2\r\n    password: 'a''b # c'  # note\r\n"
+                         "private_link:\r\n    text:\r\n    enabled: false\r\n")
+        self.assertEqual((c["title"], c["plug"]["host"], c["plug"]["password"], c["private_link"]["text"],
+                          c["private_link"]["enabled"]), ("It's mine", "10.0.0.2", "a'b # c", "", False))
 
     def test_example_has_every_setting_with_its_default(self):
         c = load_config(ROOT / "config.example.yml")
@@ -139,7 +145,7 @@ class ConfigTest(unittest.TestCase):
         out = subprocess.run(["node", "-e", script, json.dumps(tricky)], cwd=ROOT, check=True,
                              capture_output=True, encoding="utf-8").stdout
         for text in json.loads(out):
-            c = parse_config(io.StringIO(text))
+            c = parse_config(text)
             for name, value in tricky.items():
                 target = c
                 for part in name.split("."):

@@ -1,9 +1,9 @@
 "use strict";
 const { GROUPS, fields, defaults, toYaml } = window.generator;
-const RELEASE = "https://github.com/VulcanoSoftware/ShellyPlugPublicStatistics/releases/latest/download/shelly-stats.pyz";
+const RELEASE = "https://github.com/VulcanoSoftware/ShellyPlugPublicStatistics/releases/latest/download/shelly_stats.py";
 const preview = document.querySelector('meta[name="preview"]')?.content;
 // A pull request preview contains its own build of the program.
-const PROGRAM = preview ? new URL("shelly-stats.pyz", location.href).href : RELEASE;
+const PROGRAM = preview ? new URL("shelly_stats.py", location.href).href : RELEASE;
 const $ = (id) => document.getElementById(id);
 
 const TEXT = {
@@ -14,7 +14,7 @@ const TEXT = {
     download: "Download config.yml",
     local: "Everything on this page stays in your browser. Your settings and password are not sent anywhere.",
     problem: "Check these settings first: ", 
-    needs: "You need a computer that is always on, in the same network as the plug, with Python 3.9 or newer. The program is one small file. There is nothing else to install.",
+    needs: "You need a computer that is always on, in the same network as the plug, with Python 3.9 or newer. The program is one small file.",
     online1: "The page now works inside your own network. To let everyone see it, use one of these. Both also give you HTTPS.",
     online2: "Cloudflare Tunnel: nothing has to be opened in your router. Point the tunnel to port {port}.",
     online3: "A reverse proxy such as Caddy, if you already have one. Send your domain to port {port}.",
@@ -28,7 +28,7 @@ const TEXT = {
     download: "Download config.yml",
     local: "Alles op deze pagina blijft in je browser. Je instellingen en wachtwoord worden nergens naartoe gestuurd.",
     problem: "Controleer eerst deze instellingen: ", 
-    needs: "Je hebt een computer nodig die altijd aanstaat, in hetzelfde netwerk als de plug, met Python 3.9 of nieuwer. Het programma is één klein bestand. Verder hoef je niets te installeren.",
+    needs: "Je hebt een computer nodig die altijd aanstaat, in hetzelfde netwerk als de plug, met Python 3.9 of nieuwer. Het programma is één klein bestand.",
     online1: "De pagina werkt nu binnen je eigen netwerk. Wil je dat iedereen ze kan zien, kies dan een van deze manieren. Beide geven je ook HTTPS.",
     online2: "Cloudflare Tunnel: je hoeft niets open te zetten in je router. Laat de tunnel naar poort {port} wijzen.",
     online3: "Een reverse proxy zoals Caddy, als je er al een hebt. Stuur je domein door naar poort {port}.",
@@ -39,11 +39,11 @@ const TEXT = {
 
 const LINUX = {
   setup: () => `sudo useradd --system --create-home --home-dir /opt/shelly-stats --shell /usr/sbin/nologin shelly-stats
-sudo curl -fL -o /opt/shelly-stats/shelly-stats.pyz "${PROGRAM}"
+sudo curl -fL -o /opt/shelly-stats/shelly_stats.py "${PROGRAM}"
 sudo nano /opt/shelly-stats/config.yml`,
   check: () => `sudo chown -R shelly-stats: /opt/shelly-stats
 sudo chmod 600 /opt/shelly-stats/config.yml
-sudo -u shelly-stats python3 /opt/shelly-stats/shelly-stats.pyz --config /opt/shelly-stats/config.yml --check`,
+sudo -u shelly-stats python3 /opt/shelly-stats/shelly_stats.py --config /opt/shelly-stats/config.yml --check`,
   service: () => `sudo tee /etc/systemd/system/shelly-stats.service > /dev/null <<'EOF'
 [Unit]
 Description=Shelly Plug Public Statistics
@@ -52,7 +52,7 @@ After=network-online.target
 
 [Service]
 User=shelly-stats
-ExecStart=/usr/bin/python3 /opt/shelly-stats/shelly-stats.pyz --config /opt/shelly-stats/config.yml
+ExecStart=/usr/bin/python3 /opt/shelly-stats/shelly_stats.py --config /opt/shelly-stats/config.yml
 Restart=on-failure
 RestartSec=10
 NoNewPrivileges=yes
@@ -79,15 +79,16 @@ const INSTALL = {
       "Open dit adres op een ander toestel in je netwerk. Vervang SERVER-IP door het IP-adres van deze computer.", address("SERVER-IP")],
   ],
   windows: () => [
-    ["Install Python from python.org or the Microsoft Store.", "Installeer Python via python.org of de Microsoft Store."],
+    ["Install Python from python.org. Then open PowerShell and add the list of time zones, which Windows does not have.",
+      "Installeer Python via python.org. Open daarna PowerShell en voeg de lijst met tijdzones toe, want die heeft Windows niet.", "py -m pip install tzdata"],
     ["Make a folder in PowerShell and download the program. Then put your config.yml in the folder that opens.",
       "Maak een map in PowerShell en download het programma. Zet daarna je config.yml in de map die opengaat.",
       `mkdir "$HOME\\shelly-stats"
 cd "$HOME\\shelly-stats"
-Invoke-WebRequest "${PROGRAM}" -OutFile shelly-stats.pyz
+Invoke-WebRequest "${PROGRAM}" -OutFile shelly_stats.py
 explorer .`],
-    ["Check your settings and the connection with the plug.", "Controleer je instellingen en de verbinding met de plug.", "py shelly-stats.pyz --check"],
-    ["Start it. It runs as long as this window is open; Ctrl+C stops it.", "Start het. Het draait zolang dit venster openstaat; Ctrl+C stopt het.", "py shelly-stats.pyz"],
+    ["Check your settings and the connection with the plug.", "Controleer je instellingen en de verbinding met de plug.", "py shelly_stats.py --check"],
+    ["Start it. It runs as long as this window is open; Ctrl+C stops it.", "Start het. Het draait zolang dit venster openstaat; Ctrl+C stopt het.", "py shelly_stats.py"],
     ["Open this address on the same computer.", "Open dit adres op dezelfde computer.", address("localhost")],
   ],
   mac: () => [
@@ -95,10 +96,10 @@ explorer .`],
     ["Make a folder in Terminal and download the program. Then put your config.yml in the folder that opens.",
       "Maak een map in Terminal en download het programma. Zet daarna je config.yml in de map die opengaat.",
       `mkdir -p ~/shelly-stats && cd ~/shelly-stats
-curl -fL -o shelly-stats.pyz "${PROGRAM}"
+curl -fL -o shelly_stats.py "${PROGRAM}"
 open .`],
-    ["Check your settings and the connection with the plug.", "Controleer je instellingen en de verbinding met de plug.", "python3 shelly-stats.pyz --check"],
-    ["Start it. It runs as long as this window is open; Ctrl+C stops it.", "Start het. Het draait zolang dit venster openstaat; Ctrl+C stopt het.", "python3 shelly-stats.pyz"],
+    ["Check your settings and the connection with the plug.", "Controleer je instellingen en de verbinding met de plug.", "python3 shelly_stats.py --check"],
+    ["Start it. It runs as long as this window is open; Ctrl+C stops it.", "Start het. Het draait zolang dit venster openstaat; Ctrl+C stopt het.", "python3 shelly_stats.py"],
     ["Open this address on the same computer.", "Open dit adres op dezelfde computer.", address("localhost")],
   ],
 };
@@ -118,7 +119,7 @@ const FAQ = () => [
     "sudo nano /opt/shelly-stats/config.yml\nsudo systemctl restart shelly-stats"],
   ["How do I update?", "Download the program again and restart it. Your settings and data stay. On Linux:",
     "Hoe werk ik het bij?", "Download het programma opnieuw en start het opnieuw. Je instellingen en gegevens blijven staan. Op Linux:",
-    `sudo curl -fL -o /opt/shelly-stats/shelly-stats.pyz "${PROGRAM}"\nsudo systemctl restart shelly-stats`],
+    `sudo curl -fL -o /opt/shelly-stats/shelly_stats.py "${PROGRAM}"\nsudo systemctl restart shelly-stats`],
   ["Something goes wrong. Where do I look?", "The program prints its messages in the window. On Linux you find them here:",
     "Er gaat iets mis. Waar kijk ik?", "Het programma toont zijn meldingen in het venster. Op Linux vind je ze hier:",
     "sudo journalctl -u shelly-stats -n 50"],
