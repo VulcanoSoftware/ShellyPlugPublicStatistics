@@ -16,7 +16,7 @@ verbruik per maand en de netspanning. Alles wat privé is, blijft op [control.sh
 ## Snel starten
 
 1. Maak `config.yml` met de [config-generator](https://vulcanosoftware.github.io/ShellyPlugPublicStatistics/).
-2. Download [shelly_stats.py](https://github.com/VulcanoSoftware/ShellyPlugPublicStatistics/releases/latest/download/shelly_stats.py) naar dezelfde map.
+2. Download [shelly_stats.py](https://vulcanosoftware.github.io/ShellyPlugPublicStatistics/shelly_stats.py) naar dezelfde map.
 3. Controleer je instellingen en start:
 
 ```bash

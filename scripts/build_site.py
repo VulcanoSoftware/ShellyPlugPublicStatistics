@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds public/: the config generator, plus a demo of the real page with made-up data.
 
-With --preview "pull request #1" it is marked as a test version with its own program.
+With --preview "pull request #1" it is marked as a test version.
 """
 import argparse
 import html
@@ -38,6 +38,5 @@ app = '<script src="app.js"></script>'
 replace(out / "demo" / "index.html", app, '<script src="demo.js"></script>\n' + app)
 meta = f'<meta name="preview" content="{html.escape(args.preview)}">' if args.preview else ""
 replace(out / "index.html", "<!--PREVIEW-->\n", meta + "\n" if meta else "")
-if args.preview:
-    shutil.copy(root / "shelly_stats.py", out)
+shutil.copy(root / "shelly_stats.py", out)  # the download for users
 print(f"Built {out}")
