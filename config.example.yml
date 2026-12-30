@@ -30,18 +30,96 @@ public:
   voltage: true
   # Mains frequency
   frequency: true
-  # Voltage chart
-  voltage_history: true
-  # Usage per month
-  monthly_usage: true
-  # Usage per day. Can show on which days you were away.
-  daily_usage: false
+  # Lowest and highest voltage
+  voltage_range: false
+  # Time of the last measurement
+  last_reading: false
   # Live power. Can show whether someone is home right now.
   live_power: false
   # Live current. Can show whether someone is home right now.
   live_current: false
+  # Apparent power. Can show whether someone is home right now.
+  apparent_power: false
+  # Power factor. Can show which kind of appliance is on.
+  power_factor: false
+  # Highest power. Can show whether something was used recently.
+  peak_power: false
+  # This month, and a chart per month
+  monthly_usage: true
+  # Last 7 days
+  usage_last_7_days: false
+  # Last month
+  usage_last_month: false
+  # This year
+  usage_year: false
+  # Total since measuring began
+  usage_total: false
+  # Average per day
+  average_day: false
+  # Forecast for this month
+  month_forecast: false
+  # Compared with last month, in %
+  month_comparison: false
+  # Today. Can show whether someone is home right now.
+  usage_today: false
+  # Yesterday. Can show on which days you were away.
+  usage_yesterday: false
+  # Highest day, with its date. Can show on which days you were away.
+  highest_day: false
   # Count today in the totals. Live usage can be worked out from this.
   include_today: false
+  # Mains voltage
+  voltage_history: true
+  # Mains frequency
+  frequency_history: false
+  # Usage per year
+  yearly_usage: false
+  # Usage per day. Can show on which days you were away.
+  daily_usage: false
+  # Usage per hour. Can show whether someone is home right now.
+  hourly_usage: false
+  # Average per weekday. Can show on which weekdays you are usually away.
+  weekday_usage: false
+  # Power. Can show whether someone is home right now.
+  power_history: false
+  # Current. Can show whether someone is home right now.
+  current_history: false
+  # Costs this month
+  cost_month: false
+  # Costs this year
+  cost_year: false
+  # Costs in total
+  cost_total: false
+  # Costs today. Can show whether someone is home right now.
+  cost_today: false
+  # CO₂ this month
+  co2_month: false
+  # CO₂ this year
+  co2_year: false
+  # Time since the last restart
+  uptime: false
+  # Wi-Fi signal strength
+  wifi_signal: false
+  # Connected to Shelly Cloud
+  cloud_connected: false
+  # Free memory
+  free_memory: false
+  # Date when measuring began
+  measuring_since: false
+  # Meter reading of the plug. Live usage can be worked out from this.
+  meter_total: false
+  # Firmware version. Tells attackers which version you use.
+  firmware: false
+  # Available firmware update. Tells attackers that your plug is not up to date.
+  update_available: false
+
+energy:
+  # Price per kWh. Look at your energy bill. Use the full price, including taxes.
+  price_per_kwh: 0
+  # Currency. A code such as EUR, USD or GBP.
+  currency: "EUR"
+  # Grams of CO₂ per kWh. Depends on your country and supplier. You can look it up at Electricity Maps.
+  co2_per_kwh: 0
 
 private_link:
   # Show the button
@@ -62,7 +140,9 @@ history:
   months: 12
   # Days
   days: 30
-  # Hours of voltage. Older voltage data is deleted.
+  # Hours of usage per hour
+  hours: 48
+  # Hours in the voltage, frequency, power and current charts. Older points are deleted.
   voltage_hours: 24
 
 storage:

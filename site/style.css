@@ -56,3 +56,6 @@ ol > li { margin-bottom: 1.1rem; }
 #faq p { margin: .5rem 0 0; }
 #preview { max-width: none; margin: 0; padding: .6rem 1rem; text-align: center; background: #fbb315; color: #191919; font-weight: 600; }
 @media (max-width: 36rem) { .top { flex-direction: column-reverse; } .top select { align-self: flex-end; } }
+.visible { margin-bottom: 1rem; }
+.presets { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0; }
+.field.check + .field:not(.check) { margin-top: 1rem; }

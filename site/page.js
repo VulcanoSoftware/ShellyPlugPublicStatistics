@@ -12,7 +12,10 @@ const TEXT = {
     step3: "Install and start", step4: "Put it online", help: "Questions", copy: "Copy", copied: "Copied",
     download: "Download config.yml",
     local: "Everything on this page stays in your browser. Your settings and password are not sent anywhere.",
-    problem: "Check these settings first: ", 
+    problem: "Check these settings first: ", visible: "What can everyone see?",
+    presets: { basic: "Only the basics", safe: "Everything that is not sensitive", all: "Everything" },
+    legend: "Orange options can reveal something about your home or your security.",
+    count: (n, all) => `${n} of ${all} on`, 
     needs: "You need a computer that is always on, in the same network as the plug, with Python 3.9 or newer. The program is one small file.",
     online1: "The page now works inside your own network. To let everyone see it, use one of these. Both also give you HTTPS.",
     online2: "Cloudflare Tunnel: nothing has to be opened in your router. Point the tunnel to port {port}.",
@@ -26,7 +29,10 @@ const TEXT = {
     step3: "Installeren en starten", step4: "Online zetten", help: "Vragen", copy: "Kopieer", copied: "Gekopieerd",
     download: "Download config.yml",
     local: "Alles op deze pagina blijft in je browser. Je instellingen en wachtwoord worden nergens naartoe gestuurd.",
-    problem: "Controleer eerst deze instellingen: ", 
+    problem: "Controleer eerst deze instellingen: ", visible: "Wat mag iedereen zien?",
+    presets: { basic: "Alleen de basis", safe: "Alles wat niet gevoelig is", all: "Alles" },
+    legend: "Oranje opties kunnen iets verraden over je thuis of je beveiliging.",
+    count: (n, all) => `${n} van ${all} aan`, 
     needs: "Je hebt een computer nodig die altijd aanstaat, in hetzelfde netwerk als de plug, met Python 3.9 of nieuwer. Het programma is één klein bestand.",
     online1: "De pagina werkt nu binnen je eigen netwerk. Wil je dat iedereen ze kan zien, kies dan een van deze manieren. Beide geven je ook HTTPS.",
     online2: "Cloudflare Tunnel: je hoeft niets open te zetten in je router. Laat de tunnel naar poort {port} wijzen.",
@@ -170,7 +176,7 @@ function fieldRow(f) {
   } else {
     const type = typeof f.value === "boolean" ? "checkbox" : typeof f.value === "number" ? "number" : o.type || "text";
     input = el("input", { id, type, required: !!o.required || type === "number", placeholder: o.placeholder || "", autocomplete: type === "password" ? "new-password" : "off", spellcheck: false });
-    for (const k of ["min", "max", "pattern"]) if (o[k] != null) input[k] = o[k];
+    for (const k of ["min", "max", "step", "pattern"]) if (o[k] != null) input[k] = o[k];
     if (o.list) input.setAttribute("list", o.list);
   }
   const check = input.type === "checkbox";
@@ -192,12 +198,27 @@ function fieldRow(f) {
 }
 
 function buildForm() {
+  const first = !$("form").children.length;
   const open = new Set([...document.querySelectorAll("#form details[open]")].map((d) => d.id));
+  if (first) open.add("g-live");
   const title = (g) => g.title[lang === "nl" ? 1 : 0];
-  $("form").replaceChildren(...GROUPS.map((g) => {
-    if (!g.advanced) return el("fieldset", {}, el("legend", { textContent: title(g) }), ...g.fields.map(fieldRow));
-    return el("details", { id: `g-${g.id}`, className: "group", open: open.has(`g-${g.id}`) },
-      el("summary", { textContent: title(g) }), ...g.fields.map(fieldRow));
+  const t = TEXT[lang];
+  const presets = el("div", { className: "visible" }, el("h3", { textContent: t.visible }),
+    el("div", { className: "presets" }, ...Object.entries(t.presets).map(([name, label]) => {
+      const button = el("button", { type: "button", textContent: label });
+      button.addEventListener("click", () => {
+        for (const f of fields.filter((x) => x.name.startsWith("public.")))
+          values[f.name] = name === "all" || (name === "safe" && !f.options.sensitive) || (name === "basic" && f.value);
+        buildForm();
+        update();
+      });
+      return button;
+    })), el("small", { textContent: t.legend }));
+  $("form").replaceChildren(...GROUPS.flatMap((g) => {
+    if (!g.advanced && !g.shows) return el("fieldset", {}, el("legend", { textContent: title(g) }), ...g.fields.map(fieldRow));
+    const group = el("details", { id: `g-${g.id}`, className: "group", open: open.has(`g-${g.id}`) },
+      el("summary", {}, `${title(g)} `, el("small", { className: "count" })), ...g.fields.map(fieldRow));
+    return g.id === "live" ? [presets, group] : group;
   }));
 }
 
@@ -209,12 +230,18 @@ function mistakes() {
     if (f.name === "timezone") {
       try { new Intl.DateTimeFormat("en", { timeZone: input.value }); } catch { return true; }
     }
+    const { neededBy } = f.options;
+    if (neededBy && !(values[f.name] > 0) && fields.some((x) => x.name.startsWith(neededBy) && values[x.name])) return true;
     return !input.checkValidity() || (input.required && !input.value.trim());
   });
 }
 
 function update() {
   const t = TEXT[lang], wrong = mistakes(), port = values["server.port"];
+  for (const g of GROUPS.filter((x) => x.shows)) {
+    const options = g.fields.filter((f) => f.name.startsWith("public."));
+    document.querySelector(`#g-${g.id} .count`).textContent = t.count(options.filter((f) => values[f.name]).length, options.length);
+  }
   $("yaml").textContent = toYaml(values, lang);
   $("download").disabled = wrong.length > 0;
   $("problem").hidden = !wrong.length;
