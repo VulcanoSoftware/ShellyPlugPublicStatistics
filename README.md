@@ -27,6 +27,20 @@ python3 shelly_stats.py
 The generator also explains how to start it automatically and how to put it online safely.
 Never open the plug itself to the internet.
 
+## What can you show?
+
+You choose every item yourself. Options marked with ⚠️ can reveal something about your home or your security. They are off by default.
+
+| Group | Options |
+|---|---|
+| Now | online/offline, mains voltage, mains frequency, lowest and highest voltage, last measurement, power ⚠️, current ⚠️, apparent power ⚠️, power factor ⚠️, highest power ⚠️ |
+| Usage | this month, last 7 days, last month, this year, total, average per day, forecast for this month, comparison with last month, today ⚠️, yesterday ⚠️, highest day ⚠️ |
+| Costs and CO₂ | costs per month, year and in total, CO₂ per month and year, costs today ⚠️ |
+| Charts | usage per month and year, mains voltage, mains frequency, usage per day ⚠️, hour ⚠️ and weekday ⚠️, power ⚠️, current ⚠️ |
+| The plug | time since restart, Wi-Fi signal, Shelly Cloud connection, free memory, start of measuring, meter reading ⚠️, firmware ⚠️, firmware update ⚠️ |
+
+An update never makes more public by itself: new options stay off until you switch them on.
+
 ## What is stored?
 
 The program creates `data.json` next to `config.yml`. It contains:
@@ -34,10 +48,11 @@ The program creates `data.json` next to `config.yml`. It contains:
 | Data | Kept for |
 |---|---|
 | Usage per day | forever, or `storage.retention_days` |
-| Average voltage per 10 minutes | `history.voltage_hours`, 24 hours by default |
-| Last meter reading | only the newest |
+| Usage per hour, only if you show it | `history.hours`, 48 hours by default |
+| Average, lowest and highest value per 10 minutes, for the charts that you show | `history.voltage_hours`, 24 hours by default |
+| Last meter reading, total usage and first day | only the newest |
 
-Live power, current and frequency are never written to disk. Visitors are not logged and there are no cookies.
+History that you do not show is not stored either. By default, that includes power and current. Visitors are not logged and there are no cookies.
 The language that a visitor picks is remembered in their own browser.
 
 The month total is updated once a day by default. Someone who writes it down every day can still work out the usage per day.

@@ -27,6 +27,20 @@ python3 shelly_stats.py
 De generator legt ook uit hoe je het automatisch laat starten en veilig online zet.
 Zet de plug zelf nooit open naar het internet.
 
+## Wat kun je tonen?
+
+Je kiest elk onderdeel zelf. Opties met ⚠️ kunnen iets verraden over je thuis of je beveiliging. Ze staan standaard uit.
+
+| Groep | Opties |
+|---|---|
+| Nu | online/offline, netspanning, netfrequentie, laagste en hoogste spanning, laatste meting, vermogen ⚠️, stroom ⚠️, schijnbaar vermogen ⚠️, arbeidsfactor ⚠️, hoogste vermogen ⚠️ |
+| Verbruik | deze maand, laatste 7 dagen, vorige maand, dit jaar, totaal, gemiddeld per dag, verwachting voor deze maand, vergelijking met vorige maand, vandaag ⚠️, gisteren ⚠️, hoogste dag ⚠️ |
+| Kosten en CO₂ | kosten per maand, per jaar en in totaal, CO₂ per maand en jaar, kosten vandaag ⚠️ |
+| Grafieken | verbruik per maand en jaar, netspanning, netfrequentie, verbruik per dag ⚠️, uur ⚠️ en weekdag ⚠️, vermogen ⚠️, stroom ⚠️ |
+| De plug | tijd sinds herstart, wifi-signaal, verbinding met Shelly Cloud, vrij geheugen, begin van de metingen, tellerstand ⚠️, firmware ⚠️, firmware-update ⚠️ |
+
+Een update maakt nooit vanzelf meer openbaar: nieuwe opties blijven uit tot je ze aanzet.
+
 ## Wat wordt opgeslagen?
 
 Het programma maakt `data.json` aan, naast `config.yml`. Daarin staat:
@@ -34,10 +48,11 @@ Het programma maakt `data.json` aan, naast `config.yml`. Daarin staat:
 | Gegeven | Hoelang |
 |---|---|
 | Verbruik per dag | altijd, of `storage.retention_days` |
-| Gemiddelde spanning per 10 minuten | `history.voltage_hours`, standaard 24 uur |
-| Laatste tellerstand | alleen de nieuwste |
+| Verbruik per uur, alleen als je het toont | `history.hours`, standaard 48 uur |
+| Gemiddelde, laagste en hoogste waarde per 10 minuten, voor de grafieken die je toont | `history.voltage_hours`, standaard 24 uur |
+| Laatste tellerstand, totaal verbruik en eerste dag | alleen de nieuwste |
 
-Live vermogen, stroom en frequentie komen nooit op de schijf. Bezoekers worden niet gelogd en er zijn geen cookies.
+Geschiedenis die je niet toont, wordt ook niet opgeslagen. Standaard geldt dat onder meer voor vermogen en stroom. Bezoekers worden niet gelogd en er zijn geen cookies.
 De taal die een bezoeker kiest, wordt in zijn eigen browser onthouden.
 
 Het maandtotaal wordt standaard één keer per dag bijgewerkt. Wie het elke dag noteert, kan wel het verbruik per dag berekenen.
