@@ -7,18 +7,20 @@ https://vulcanosoftware.github.io/ShellyPlugPublicStatistics/
 import argparse
 import copy
 import hashlib
-import http.client
 import json
 import os
 import re
-import secrets
 import signal
 import sys
 import threading
 import time
 from datetime import date, datetime, timedelta
+from http.client import HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.error import HTTPError
 from urllib.parse import urlsplit
+from urllib.request import (HTTPDigestAuthHandler, HTTPPasswordMgrWithDefaultRealm, HTTPRedirectHandler,
+                            ProxyHandler, build_opener)
 from zoneinfo import ZoneInfo, available_timezones
 
 
@@ -276,59 +278,53 @@ def read_firmware(host, password):
 NO_METER = "this device has no PM1 power meter; is it a Shelly Plug PM Gen3?"
 
 
+class _DigestLogin(HTTPDigestAuthHandler):
+    """Python's own Digest login, with the SHA-256 variant that Gen2+ devices use (RFC 7616).
+
+    Python supports SHA-256 here from version 3.14. This adds it for older versions.
+    """
+
+    def get_algorithm_impls(self, algorithm):
+        if algorithm != "SHA-256":
+            raise PlugError("the plug sent an unknown login challenge")
+
+        def digest(text):
+            return hashlib.sha256(text.encode()).hexdigest()
+        return digest, lambda secret, text: digest(f"{secret}:{text}")
+
+    def retry_http_digest_auth(self, req, auth):
+        # Try a password once. More attempts could make the plug lock the account.
+        return None if req.has_header(self.auth_header) else super().retry_http_digest_auth(req, auth)
+
+
+class _NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        return None  # the plug never sends visitors elsewhere
+
+
 def _call(host, password, path):
-    status, challenge, body = _get(host, path)
-    if status == 401:
-        if not password:
-            raise PlugError("the plug asks for a password; set plug.password in config.yml")
-        status, _, body = _get(host, path, _digest(challenge, password, path))
-        if status == 401:
-            raise PlugError("the plug refused the password")
-    if status == 404:
-        raise PlugError(NO_METER)
-    if status != 200:
-        raise PlugError(f"the plug answered with HTTP {status}")
+    url = f"http://{host}{path}"
+    handlers = [ProxyHandler({}), _NoRedirect()]
+    if password:
+        login = _DigestLogin(HTTPPasswordMgrWithDefaultRealm())
+        login.add_password(None, url, "admin", password)
+        handlers.append(login)
     try:
-        answer = json.loads(body)
+        with build_opener(*handlers).open(url, timeout=5) as response:
+            answer = json.loads(response.read(65536))
+    except HTTPError as e:
+        e.close()
+        if e.code == 401:
+            raise PlugError("the plug refused the password" if password else
+                            "the plug asks for a password; set plug.password in config.yml") from e
+        raise PlugError(NO_METER if e.code == 404 else f"the plug answered with HTTP {e.code}") from e
+    except (OSError, HTTPException) as e:
+        raise PlugError(f"no connection to {host}: {e}") from e
     except ValueError as e:
         raise PlugError("unexpected answer from the plug") from e
     if not isinstance(answer, dict):
         raise PlugError("unexpected answer from the plug")
     return answer
-
-
-def _get(host, path, authorization=None):
-    connection = http.client.HTTPConnection(host, timeout=5)
-    try:
-        headers = {"Authorization": authorization} if authorization else {}
-        connection.request("GET", path, headers=headers)
-        r = connection.getresponse()
-        return r.status, r.getheader("WWW-Authenticate", ""), r.read(65536)
-    except (OSError, http.client.HTTPException) as e:
-        raise PlugError(f"no connection to {host}: {e}") from e
-    finally:
-        connection.close()
-
-
-def _digest(challenge, password, path):
-    """Answers the SHA-256 challenge that Gen2+ devices use (RFC 7616).
-
-    The plug only accepts SHA-256 here, so a slower password hash is not possible.
-    The hash is only sent to the plug as proof of the password. It is never stored.
-    """
-    realm = re.search(r'realm="([^"]*)"', challenge)
-    nonce = re.search(r'\bnonce="?([^",\s]+)', challenge)
-    if not realm or not nonce:
-        raise PlugError("the plug sent an unknown login challenge")
-    realm, nonce, cnonce = realm[1], nonce[1], secrets.token_hex(16)
-
-    def sha(text):
-        return hashlib.sha256(text.encode()).hexdigest()
-
-    response = sha(":".join((sha(f"admin:{realm}:{password}"), nonce, "00000001", cnonce,
-                             "auth", sha(f"GET:{path}"))))
-    return (f'Digest username="admin", realm="{realm}", nonce="{nonce}", uri="{path}", '
-            f'algorithm=SHA-256, qop=auth, nc=00000001, cnonce="{cnonce}", response="{response}"')
 
 
 # ---------- Measurements, and what is public ----------

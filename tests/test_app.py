@@ -231,8 +231,11 @@ class PlugTest(unittest.TestCase):
                         "available_updates": {"stable": {"version": "2.3.0"}}}},
         }
 
+        requests = []
+
         class Plug(BaseHTTPRequestHandler):
             def do_GET(self):
+                requests.append(self.path)
                 header = self.headers.get("Authorization", "").partition(" ")[2]
                 p = parse_keqv_list(parse_http_list(header))
                 want = sha(":".join((sha("admin:shellyplug:s3cret"), "abc", p.get("nc", ""),
@@ -260,8 +263,11 @@ class PlugTest(unittest.TestCase):
             "uptime": 99, "wifi_signal": -58, "cloud_connected": True, "free_memory": 25,
             "update_available": "2.3.0"}})
         for wrong in ("", "wrong"):
-            with self.assertRaises(PlugError):
+            requests.clear()
+            with self.assertRaisesRegex(PlugError, "password"):
                 read_plug(host, wrong)
+            # One question and at most one login attempt, so the plug does not lock the account.
+            self.assertEqual(len(requests), 2 if wrong else 1)
 
 
 if __name__ == "__main__":
