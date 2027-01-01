@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power usage</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main hidden>
+  <header>
+    <h1 id="title"></h1>
+    <div class="actions">
+      <p id="status" role="status"></p>
+      <select id="language" aria-label="Language / Taal">
+        <option value="en">English</option>
+        <option value="nl">Nederlands</option>
+      </select>
+      <a class="button" id="link" target="_blank" rel="noopener noreferrer"></a>
+    </div>
+  </header>
+  <div id="tiles"></div>
+  <div id="charts"></div>
+</main>
+<p id="error" hidden></p>
+<div id="tip" hidden></div>
+<script src="demo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
